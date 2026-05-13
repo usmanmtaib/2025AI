@@ -486,5 +486,5 @@ with tab3:
 # --- FOOTER ---
 st.markdown("---")
 st.caption(
-    "🌊 Dashboard IoT Monitoring Sungai | Dibuat dengan Python & Streamlit | Data Sensor Real-time"
+    "🌊 Dashboard IoT Monitoring Sungai | Data Sensor Real-time"
 )
