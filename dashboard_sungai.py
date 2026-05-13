@@ -244,7 +244,7 @@ def buat_gauge(nilai, judul, satuan, min_val, max_val, batas_rendah, batas_tingg
 # SIDEBAR - INPUT SENSOR IOT
 # ============================================================
 with st.sidebar:
-    st.image("https://img.icons8.com/color/96/river.png", width=80)
+    
     st.markdown("## ⚙️ Input Sensor IoT")
     st.markdown("---")
 
