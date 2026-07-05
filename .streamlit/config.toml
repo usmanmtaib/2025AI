@@ -1,0 +1,13 @@
+[theme]
+primaryColor = "#1a6fa8"
+backgroundColor = "#f7fbff"
+secondaryBackgroundColor = "#eaf3fb"
+textColor = "#1f2937"
+font = "sans serif"
+
+# Pengaturan berikut hanya aktif saat dijalankan lokal.
+# Streamlit Community Cloud mengabaikan bagian [server].
+[server]
+headless = true
+enableCORS = false
+enableXsrfProtection = false
