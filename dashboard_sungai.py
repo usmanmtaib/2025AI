@@ -6,39 +6,41 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from air_helpers import (
-    hitung_debit,
-    hitung_daya,
-    hitung_luas_penampang,
-    klasifikasi_arus,
-    klasifikasi_suhu,
-    klasifikasi_tds,
-)
+
+def hitung_luas_penampang(lebar, kedalaman):
+    return lebar * kedalaman
 
 
-st.set_page_config(
-    page_title="Dashboard Monitoring Sungai IoT",
-    page_icon=":droplet:",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+def hitung_debit(luas, kecepatan):
+    return luas * kecepatan
 
-st.markdown(
-    """
-    <style>
-        .main-title { font-size: 2rem; font-weight: bold; color: #1a6fa8; text-align: center; }
-        .sub-title { font-size: 1rem; color: #888; text-align: center; margin-bottom: 20px; }
-        .status-box { padding: 15px; border-radius: 10px; text-align: center; font-size: 1.1rem; font-weight: bold; }
-        .status-rendah  { background-color: #fde8e8; color: #c0392b; }
-        .status-sedang  { background-color: #fef9e7; color: #d4ac0d; }
-        .status-tinggi  { background-color: #e8f8f5; color: #1e8449; }
-        .kualitas-baik  { background-color: #e8f8f5; color: #1e8449; border-radius:8px; padding:10px; }
-        .kualitas-sedang{ background-color: #fef9e7; color: #d4ac0d; border-radius:8px; padding:10px; }
-        .kualitas-buruk { background-color: #fde8e8; color: #c0392b; border-radius:8px; padding:10px; }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+
+def hitung_daya(luas, kecepatan, efisiensi=0.35, rho=1000):
+    return 0.5 * rho * luas * (kecepatan**3) * efisiensi
+
+
+def klasifikasi_arus(kecepatan):
+    if kecepatan < 0.5:
+        return "RENDAH", "status-rendah", "Tidak potensial untuk pembangkit listrik"
+    if kecepatan <= 1.5:
+        return "SEDANG", "status-sedang", "Cukup potensial (Pico-Hydro)"
+    return "TINGGI", "status-tinggi", "Sangat potensial (Micro-Hydro)"
+
+
+def klasifikasi_suhu(suhu):
+    if 20 <= suhu <= 30:
+        return "Normal", "kualitas-baik"
+    if suhu < 20:
+        return "Terlalu Dingin", "kualitas-sedang"
+    return "Terlalu Panas", "kualitas-buruk"
+
+
+def klasifikasi_tds(tds):
+    if tds < 500:
+        return "Bersih", "kualitas-baik"
+    if tds <= 1000:
+        return "Perlu Filter", "kualitas-sedang"
+    return "Tercemar", "kualitas-buruk"
 
 
 def buat_grafik_daya(v_saat_ini):
@@ -120,6 +122,30 @@ def buat_gauge(nilai, judul, satuan, min_val, max_val, batas_rendah, batas_tingg
     fig.update_layout(height=250, margin=dict(l=20, r=20, t=40, b=20))
     return fig
 
+
+st.set_page_config(
+    page_title="Dashboard Monitoring Sungai IoT",
+    page_icon=":droplet:",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+st.markdown(
+    """
+    <style>
+        .main-title { font-size: 2rem; font-weight: bold; color: #1a6fa8; text-align: center; }
+        .sub-title { font-size: 1rem; color: #888; text-align: center; margin-bottom: 20px; }
+        .status-box { padding: 15px; border-radius: 10px; text-align: center; font-size: 1.1rem; font-weight: bold; }
+        .status-rendah  { background-color: #fde8e8; color: #c0392b; }
+        .status-sedang  { background-color: #fef9e7; color: #d4ac0d; }
+        .status-tinggi  { background-color: #e8f8f5; color: #1e8449; }
+        .kualitas-baik  { background-color: #e8f8f5; color: #1e8449; border-radius:8px; padding:10px; }
+        .kualitas-sedang{ background-color: #fef9e7; color: #d4ac0d; border-radius:8px; padding:10px; }
+        .kualitas-buruk { background-color: #fde8e8; color: #c0392b; border-radius:8px; padding:10px; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 with st.sidebar:
     st.image("https://img.icons8.com/color/96/river.png", width=80)

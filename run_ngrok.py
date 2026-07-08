@@ -19,15 +19,14 @@ ngrok.set_auth_token(NGROK_AUTH_TOKEN)
 public_url = ngrok.connect(8501)
 
 print("=" * 50)
-print("  ✅ Dashboard kamu bisa diakses di:")
-print(f"  🔗 {public_url}")
+print("  Dashboard kamu bisa diakses di:")
+print(f"  {public_url}")
 print("=" * 50)
 print("  Tekan Ctrl+C untuk menghentikan sharing.")
 print("=" * 50)
 
-# Jaga agar program tetap berjalan
 try:
     input()
 except KeyboardInterrupt:
-    print("\n🛑 Sharing dihentikan.")
+    print("\nSharing dihentikan.")
     ngrok.kill()
