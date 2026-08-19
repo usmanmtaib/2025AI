@@ -1,65 +1,94 @@
-def hitung_luas_penampang(lebar, dalam):
-    return lebar * dalam
+from datetime import datetime
+
+import streamlit as st
 
 
-def hitung_daya(luas, arus, debit):
-    # Rumus berdasarkan permintaan: Daya = Luas * Arus * Debit
-    return luas * arus * debit
+def hitung_luas_penampang(lebar, kedalaman):
+    return lebar * kedalaman
 
 
-def kategori_arus(arus):
-    if arus < 0.5:
-        return "RENDAH"
-    else:
-        return "TINGGI"
+def hitung_debit(luas, kecepatan):
+    return luas * kecepatan
 
 
-def cek_kualitas_air(suhu, tds):
-    # Standar sederhana: Suhu normal 25-30, TDS baik < 500
-    status_suhu = "Normal" if 25 <= suhu <= 30 else "Perlu Perhatian"
-    status_tds = "Baik" if tds < 500 else "Buruk"
-    return status_suhu, status_tds
+def hitung_daya(luas, kecepatan, efisiensi=0.35, rho=1000):
+    return 0.5 * rho * luas * (kecepatan**3) * efisiensi
 
 
-def tampilkan_dashboard():
-    print("=" * 40)
-    print("   DASHBOARD MONITORING AIR & DAYA")
-    print("=" * 40)
-
-    # --- INPUT DATA (Simulasi Dashboard) ---
-    try:
-        lebar = float(input("Masukkan Lebar Penampang (m): "))
-        dalam = float(input("Masukkan Kedalaman Air (m): "))
-        arus = float(input("Masukkan Kecepatan Arus (m/s): "))
-        debit = float(input("Masukkan Debit Air (m3/s): "))
-        suhu = float(input("Masukkan Suhu Air (°C): "))
-        tds = float(input("Masukkan Nilai TDS (ppm): "))
-
-        # --- PROSES PERHITUNGAN ---
-        luas = hitung_luas_penampang(lebar, dalam)
-        daya = hitung_daya(luas, arus, debit)
-        kat_arus = kategori_arus(arus)
-        status_suhu, status_tds = cek_kualitas_air(suhu, tds)
-
-        # --- OUTPUT DASHBOARD ---
-        print("\n" + "-" * 40)
-        print(f"{'PARAMETER':<20} | {'HASIL':<15}")
-        print("-" * 40)
-        print(f"{'Luas Penampang':<20} | {luas:>10.2f} m2")
-        print(f"{'Kecepatan Arus':<20} | {arus:>10.2f} m/s")
-        print(f"{'Kategori Arus':<20} | {kat_arus:>10}")
-        print(f"{'Debit Air':<20} | {debit:>10.2f} m3/s")
-        print("-" * 40)
-        print(f"{'TOTAL DAYA':<20} | {daya:>10.2f} Watt")
-        print("-" * 40)
-        print(f"{'KUALITAS AIR':<20}")
-        print(f"- Suhu: {suhu}°C ({status_suhu})")
-        print(f"- TDS: {tds} ppm ({status_tds})")
-        print("-" * 40)
-
-    except ValueError:
-        print("Kesalahan: Harap masukkan angka saja!")
+def klasifikasi_arus(kecepatan):
+    if kecepatan < 0.5:
+        return "RENDAH", "status-rendah", "Tidak potensial untuk pembangkit listrik"
+    if kecepatan <= 1.5:
+        return "SEDANG", "status-sedang", "Cukup potensial (Pico-Hydro)"
+    return "TINGGI", "status-tinggi", "Sangat potensial (Micro-Hydro)"
 
 
-if __name__ == "__main__":
-    tampilkan_dashboard()
+def klasifikasi_suhu(suhu):
+    if 20 <= suhu <= 30:
+        return "Normal", "kualitas-baik"
+    if suhu < 20:
+        return "Terlalu Dingin", "kualitas-sedang"
+    return "Terlalu Panas", "kualitas-buruk"
+
+
+def klasifikasi_tds(tds):
+    if tds < 500:
+        return "Bersih", "kualitas-baik"
+    if tds <= 1000:
+        return "Perlu Filter", "kualitas-sedang"
+    return "Tercemar", "kualitas-buruk"
+
+
+st.set_page_config(page_title="Monitoring Air", page_icon=":droplet:", layout="wide")
+
+st.title("Monitoring Air")
+st.caption(
+    "Versi Streamlit dari dashboard sederhana untuk perhitungan arus dan kualitas air."
+)
+
+with st.sidebar:
+    st.header("Input")
+    lebar = st.number_input("Lebar Penampang (m)", min_value=0.1, value=2.0, step=0.1)
+    kedalaman = st.number_input(
+        "Kedalaman Air (m)", min_value=0.1, value=1.0, step=0.1
+    )
+    arus = st.slider(
+        "Kecepatan Arus (m/s)", min_value=0.0, max_value=3.0, value=1.2, step=0.01
+    )
+    suhu = st.slider(
+        "Suhu Air (C)", min_value=10.0, max_value=45.0, value=26.0, step=0.1
+    )
+    tds = st.number_input("TDS (ppm)", min_value=0, max_value=5000, value=200)
+    st.caption(f"Update: {datetime.now().strftime('%d-%m-%Y %H:%M:%S')}")
+
+
+luas = hitung_luas_penampang(lebar, kedalaman)
+debit = hitung_debit(luas, arus)
+daya = hitung_daya(luas, arus)
+kat_arus, css_arus, saran_arus = klasifikasi_arus(arus)
+stat_suhu, css_suhu = klasifikasi_suhu(suhu)
+stat_tds, css_tds = klasifikasi_tds(tds)
+
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Luas Penampang", f"{luas:.2f} m2")
+col2.metric("Debit Air", f"{debit:.3f} m3/s")
+col3.metric("Daya", f"{daya:.2f} W")
+col4.metric("Kategori Arus", kat_arus)
+
+st.markdown("---")
+left, right = st.columns(2)
+
+with left:
+    st.subheader("Ringkasan")
+    st.markdown(f"- Luas: `{luas:.2f} m2`")
+    st.markdown(f"- Debit: `{debit:.3f} m3/s`")
+    st.markdown(f"- Daya: `{daya:.2f} W`")
+    st.markdown(f"- Arus: `{kat_arus}`")
+    st.info(saran_arus)
+
+with right:
+    st.subheader("Kualitas Air")
+    st.success(f"Suhu: {stat_suhu}")
+    st.warning(f"TDS: {stat_tds}")
+    st.caption(f"Kode status suhu: {css_suhu}")
+    st.caption(f"Kode status TDS: {css_tds}")
